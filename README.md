@@ -1,7 +1,7 @@
 # Portfolio
 
-Personal site for Hamdi Ibrahim, with projects, skills and a resume.
-Built with Astro and React.
+This is my personal site, where I showcase my projects, skills and resume.
+I built it with Astro and React.
 
 ## Run it
 
