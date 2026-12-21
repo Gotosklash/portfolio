@@ -1,0 +1,79 @@
+---
+/** A project's picture until it has a real one: the same points as the hero, in the project's own form. */
+import type { Shape } from '../lib/shapes'
+
+interface Props {
+  shape: Shape
+  /** How far above the middle it sits, as a share of the height: room for a panel below. */
+  rise?: number
+}
+const { shape, rise = 0 } = Astro.props
+---
+<canvas class="point-art" data-shape={shape} style={`--rise: ${rise}`} aria-hidden="true"></canvas>
+
+<script>
+  import { motionAllowed } from '../lib/motion'
+  import type { Shape } from '../lib/shapes'
+  import { makeShape } from '../scene/shapes'
+
+  const COUNT = 5200
+
+  function show(canvas: HTMLCanvasElement) {
+    const context = canvas.getContext('2d')
+    if (!context) return
+    const points = makeShape(canvas.dataset.shape as Shape, COUNT)
+    const host = canvas.closest<HTMLElement>('[data-art-host]') ?? canvas
+    let lean = 0
+    let wanted = 0
+    let queued = 0
+
+    function draw() {
+      queued = 0
+      const { width, height } = canvas.getBoundingClientRect()
+      if (!width) return
+      const density = Math.min(devicePixelRatio, 2)
+      const [w, h] = [Math.round(width * density), Math.round(height * density)]
+      if (canvas.width !== w || canvas.height !== h) [canvas.width, canvas.height] = [w, h]
+      const rise = Number(getComputedStyle(canvas).getPropertyValue('--rise')) || 0
+      lean += (wanted - lean) * 0.12
+      // It turns as it passes up the screen, and follows a mouse.
+      const passed = canvas.getBoundingClientRect().top / innerHeight
+      const angle = (motionAllowed() ? passed * 0.7 - 0.55 : -0.35) + lean
+      const [c, s] = [Math.cos(angle), Math.sin(angle)]
+      const scale = Math.min(w / 3.1, h / (2.5 + rise * 3))
+      context!.clearRect(0, 0, w, h)
+      context!.globalCompositeOperation = 'lighter'
+      for (let i = 0; i < points.length; i += 4) {
+        const x = points[i] * c + points[i + 2] * s
+        const z = points[i + 2] * c - points[i] * s
+        const near = 4.4 / (4.4 - z)
+        const heat = points[i + 3]
+        const size = density * (0.75 + heat * 0.6) * near
+        context!.fillStyle = heat > 0.5 ? `rgb(255 128 70 / ${0.35 + heat * 0.45})` : `rgb(150 185 255 / ${0.22 + (z + 1.4) * 0.17})`
+        context!.fillRect(w / 2 + x * near * scale, h * (0.5 - rise) - points[i + 1] * near * scale, size, size)
+      }
+      if (Math.abs(wanted - lean) > 0.002) request()
+    }
+    const request = () => (queued ||= requestAnimationFrame(draw))
+
+    new IntersectionObserver(([entry]) => {
+      if (entry.isIntersecting) {
+        addEventListener('scroll', request, { passive: true })
+        request()
+      } else removeEventListener('scroll', request)
+    }).observe(canvas)
+    new ResizeObserver(request).observe(canvas)
+    host.addEventListener('pointermove', (event) => {
+      if (event.pointerType === 'touch' || !motionAllowed()) return
+      const box = host.getBoundingClientRect()
+      wanted = ((event.clientX - box.left) / box.width - 0.5) * 0.9
+      request()
+    })
+    host.addEventListener('pointerleave', () => {
+      wanted = 0
+      request()
+    })
+  }
+
+  document.querySelectorAll<HTMLCanvasElement>('canvas.point-art').forEach(show)
+</script>

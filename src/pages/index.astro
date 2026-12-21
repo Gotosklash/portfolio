@@ -1,0 +1,150 @@
+---
+import CopyEmail from '../components/CopyEmail'
+import GlassLink from '../components/GlassLink'
+import Icon from '../components/Icon.astro'
+import Name from '../components/Name.astro'
+import ProjectModule from '../components/ProjectModule.astro'
+import SkillDeck from '../components/SkillDeck.astro'
+import Text from '../components/Text.astro'
+import Page from '../layouts/Page.astro'
+import { getList, getProfile, getProjects, isPlaceholder, longestWord, plain, tally } from '../lib/content'
+import { to } from '../lib/paths'
+
+const profile = await getProfile()
+const projects = await getProjects()
+const [skills, education, certifications, achievements] = await Promise.all([getList('skills'), getList('education'), getList('certifications'), getList('achievements')])
+
+const { contact } = profile
+const [opening, ...more] = profile.bio
+// The name fills the width whatever its length: sized by its longest word.
+const letters = longestWord(plain(profile.name))
+const links = [
+  { label: 'GitHub', href: contact.github, icon: 'out' },
+  { label: 'LinkedIn', href: contact.linkedin, icon: 'out' },
+  { label: 'Resume', href: contact.resume && to(contact.resume), icon: 'file' },
+].filter((link) => link.href)
+---
+<Page>
+  <div class="scene" slot="scene" aria-hidden="true" style={`--poster: url(${to('scene.jpg')})`}><canvas id="deck"></canvas></div>
+
+  <section class="hero" id="home" data-shape="core" aria-labelledby="name">
+    <h1 id="name" style={`--letters: ${letters}`}><Name value={profile.name} /></h1>
+    <div class="hero-row">
+      <p class="headline"><Text value={profile.headline} /></p>
+      <div class="hero-links">
+        <GlassLink client:load href="#projects" primary>View projects</GlassLink>
+        <GlassLink client:load href="#contact">Contact me</GlassLink>
+        {contact.github && <GlassLink client:load href={contact.github} newTab>GitHub</GlassLink>}
+      </div>
+    </div>
+  </section>
+
+ <div class="below">
+  <section class="section" id="projects" data-shape="code" aria-labelledby="projects-title">
+    <div class="section-head">
+      <h2 id="projects-title">Projects</h2>
+      <p>{tally(projects)}.</p>
+    </div>
+    <div class="modules" data-modules>
+      {projects.map((project) => <ProjectModule project={project} />)}
+    </div>
+  </section>
+
+  <section class="section about" id="about" data-shape="network" aria-labelledby="about-title">
+    <h2 id="about-title">About</h2>
+    <div class="about-text">
+      <p class="opening"><Text value={opening} /></p>
+      {more.map((paragraph) => <p><Text value={paragraph} /></p>)}
+      {education.length > 0 && (
+        <div class="education">
+          <h3>Education</h3>
+          <ul>
+            {education.map(({ program, school, dates }) => (
+              <li><strong><Text value={program} /></strong><span><Text value={school} /></span><span><Text value={dates} /></span></li>
+            ))}
+          </ul>
+        </div>
+      )}
+      {(profile.location || profile.availability) && (
+        <dl class="facts">
+          {profile.location && <div><dt>Based in</dt><dd>{profile.location}</dd></div>}
+          {profile.availability && <div><dt>Availability</dt><dd>{profile.availability}</dd></div>}
+        </dl>
+      )}
+    </div>
+  </section>
+
+  <section class="section" id="skills" data-shape="chip" aria-labelledby="skills-title">
+    <div class="section-head">
+      <h2 id="skills-title">Skills</h2>
+      <p class="needs-js">Press one to see it in action.</p>
+    </div>
+    <SkillDeck skills={skills} />
+  </section>
+
+  {certifications.length > 0 && (
+    <section class="section" id="certifications" data-shape="laptop" aria-labelledby="certifications-title">
+      <h2 id="certifications-title" style="--letters: 14">Certifications</h2>
+      <ul class="certifications">
+        {certifications.map(({ name, issuer, date, link }) => (
+          <li>
+            <h3>{link ? <a href={link} target="_blank" rel="noopener">{name}<Icon name="out" /></a> : <Text value={name} />}</h3>
+            <p><Text value={issuer} /></p>
+            <p><Text value={date} /></p>
+          </li>
+        ))}
+      </ul>
+    </section>
+  )}
+
+  {achievements.length > 0 && (
+    <section class="section" id="achievements" aria-labelledby="achievements-title">
+      <h2 id="achievements-title" style="--letters: 12">Achievements and writing</h2>
+      <ul class="achievements">
+        {achievements.map(({ title, detail, date, link }) => (
+          <li>
+            <h3>{link ? <a href={link} target="_blank" rel="noopener">{title}<Icon name="out" /></a> : title}</h3>
+            <p>{[detail, date].filter(Boolean).join(', ')}</p>
+          </li>
+        ))}
+      </ul>
+    </section>
+  )}
+
+  <section class="section contact" id="contact" data-shape="core" aria-labelledby="contact-title">
+    <h2 id="contact-title">Get in touch</h2>
+    {isPlaceholder(contact.email)
+      ? <p class="email"><Text value={contact.email} /></p>
+      : <p class="email"><a href={`mailto:${contact.email}`}>{contact.email}</a></p>}
+    <div class="contact-links">
+      {!isPlaceholder(contact.email) && <CopyEmail client:visible email={contact.email} />}
+      {links.map((link) => <GlassLink client:visible href={link.href} newTab>{link.label}</GlassLink>)}
+    </div>
+  </section>
+ </div>
+</Page>
+
+<script>
+  // ── The scene, once the page itself is ready ──
+  const canvas = document.querySelector<HTMLCanvasElement>('#deck')!
+  const wake = async () => {
+    try {
+      const { startDeck } = await import('../scene/deck')
+      if (startDeck(canvas)) return
+    } catch (error) {
+      // The still picture takes its place: the page never depends on the scene.
+      console.warn(error)
+    }
+    document.documentElement.dataset.scene = 'none'
+  }
+  if ('requestIdleCallback' in window) requestIdleCallback(wake, { timeout: 800 })
+  else setTimeout(wake, 200)
+
+  // ── A light that follows the pointer across each module ──
+  for (const item of document.querySelectorAll<HTMLElement>('[data-module]'))
+    item.addEventListener('pointermove', (event) => {
+      const box = item.getBoundingClientRect()
+      item.style.setProperty('--x', `${event.clientX - box.left}px`)
+      item.style.setProperty('--y', `${event.clientY - box.top}px`)
+    }, { passive: true })
+</script>

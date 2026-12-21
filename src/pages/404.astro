@@ -1,0 +1,11 @@
+---
+import Page from '../layouts/Page.astro'
+import { to } from '../lib/paths'
+---
+<Page title="Page not found" description="This page does not exist." current="none">
+  <div class="scene is-still" slot="scene" aria-hidden="true" style={`--poster: url(${to('scene.jpg')})`}></div>
+  <section class="section lost">
+    <h1>Page not found</h1>
+    <p>The address may have changed. <a href={to()}>Go to the home page</a> or <a href={to('#projects')}>see the projects</a>.</p>
+  </section>
+</Page>

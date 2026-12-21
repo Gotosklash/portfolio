@@ -1,0 +1,79 @@
+---
+import { Image } from 'astro:assets'
+
+import GlassLink from '../../components/GlassLink'
+import Icon from '../../components/Icon.astro'
+import PointArt from '../../components/PointArt.astro'
+import Text from '../../components/Text.astro'
+import Page from '../../layouts/Page.astro'
+import { getProjects, longestWord, STATUS, type Project } from '../../lib/content'
+import { to } from '../../lib/paths'
+
+export async function getStaticPaths() {
+  const projects = await getProjects()
+  return projects.map((project, i) => ({
+    params: { slug: project.id },
+    props: { project, next: projects.length > 1 ? projects[(i + 1) % projects.length] : null },
+  }))
+}
+
+interface Props { project: Project; next: Project | null }
+const { project, next } = Astro.props
+const { title, summary, status, role, dates, categories, technologies, images, art, demo, repository } = project.data
+const planned = status === 'planned'
+
+/** Each "## Heading" in the project's file is a section here. */
+const html = (project.rendered?.html ?? '').replace(/<p>TODO:\s*([\s\S]*?)<\/p>/g, '<p><span class="todo"><span class="sr-only">Placeholder: </span>$1</span></p>')
+const sections = [...html.matchAll(/<h2 id="([^"]+)">([\s\S]*?)<\/h2>/g)].map(([, id, label]) => ({ id, label }))
+const [first, ...others] = images
+---
+<Page title={title} description={summary} current="projects">
+  <div class="scene is-still" slot="scene" aria-hidden="true" style={`--poster: url(${to('scene.jpg')})`}></div>
+  <article class="case">
+    <header class="case-head">
+      <p><a class="back" href={to('#projects')}><Icon name="back" />All projects</a></p>
+      <h1 style={`--letters: ${longestWord(title)}`}>{title}</h1>
+      <p class="case-summary">{summary}</p>
+      {categories.length > 0 && <ul class="tags" aria-label="Categories">{categories.map((category) => <li>{category}</li>)}</ul>}
+      <dl class="facts">
+        <div><dt>Status</dt><dd class="status" data-status={status}><Icon name={status} />{STATUS[status]}</dd></div>
+        {role && <div><dt>My role</dt><dd><Text value={role} /></dd></div>}
+        {dates && <div><dt>When</dt><dd>{dates}</dd></div>}
+        <div><dt>{planned ? 'Planned technologies' : 'Built with'}</dt><dd>{technologies.join(', ')}</dd></div>
+      </dl>
+      {(demo || repository) && (
+        <div class="case-links">
+          {demo && <GlassLink client:load href={demo} primary newTab>Open the live demo</GlassLink>}
+          {repository && <GlassLink client:load href={repository} newTab>View the repository</GlassLink>}
+        </div>
+      )}
+    </header>
+
+    <div class="case-art" data-art-host style={`view-transition-name: art-${project.id}`}>
+      {first
+        ? <Image src={first.src} alt={first.alt} widths={[640, 1000, 1600]} sizes="(max-width: 1240px) 94vw, 1180px" loading="eager" fetchpriority="high" />
+        : <PointArt shape={art} />}
+    </div>
+
+    <div class="case-body">
+      {sections.length > 1 && (
+        <nav class="case-nav" aria-label="In this case study">
+          <ul>{sections.map(({ id, label }) => <li><a href={`#${id}`} set:html={label} /></li>)}</ul>
+        </nav>
+      )}
+      <div class="case-text">
+        {planned && <p class="notice">This project is planned and has not been built yet. What follows is the intention, not a result.</p>}
+        <Fragment set:html={html} />
+        {planned && (
+          <section class="reserved" aria-labelledby="later">
+            <h2 id="later">After it is built</h2>
+            <p>This page will cover the implementation, the challenges, the lessons and the outcome, with screenshots and links.</p>
+          </section>
+        )}
+        {others.map((image) => <Image class="case-shot" src={image.src} alt={image.alt} widths={[640, 1000, 1600]} sizes="(max-width: 860px) 94vw, 760px" />)}
+      </div>
+    </div>
+
+    {next && <p class="case-next"><span>Next project</span><a href={to(`projects/${next.id}/`)}>{next.data.title}<Icon name="arrow" /></a></p>}
+  </article>
+</Page>

@@ -1,0 +1,23 @@
+# Certifications you hold, newest first. An empty list ([]) hides the section.
+# `link` is optional: the page where someone can verify it.
+
+- name: "Business Certificate"
+  issuer: "Toronto District School Board"
+  date: "June 2023"
+  link: ""
+- name: "Time Management"
+  issuer: "Google"
+  date: "May 2020"
+  link: ""
+- name: "Build Your Professional Brand"
+  issuer: "Google"
+  date: "May 2020"
+  link: ""
+- name: "Planning Meetings"
+  issuer: "Google"
+  date: "April 2020"
+  link: ""
+- name: "Advertising"
+  issuer: "Google"
+  date: "April 2020"
+  link: ""

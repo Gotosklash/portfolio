@@ -1,0 +1,110 @@
+---
+/** The skills. Pressing one opens a window over the page that plays its short animation. */
+import type { CollectionEntry } from 'astro:content'
+import { CAPTIONS } from '../skills/list'
+import Text from './Text.astro'
+
+interface Props { skills: CollectionEntry<'skills'>['data']['items'] }
+const { skills } = Astro.props
+---
+<ul class="skills">
+  {skills.map(({ name, detail, animation }) => (
+    <li>
+      <button type="button" class="skill" data-skill={animation} data-caption={CAPTIONS[animation]} aria-haspopup="dialog">
+        <canvas width="800" height="450" aria-hidden="true"></canvas>
+        <span class="skill-name">
+          <span><span data-skill-name><Text value={name} /></span>{detail && <span class="skill-detail"><Text value={detail} /></span>}</span>
+          <span class="skill-play" aria-hidden="true"><svg viewBox="0 0 16 16"><path d="M3 1.6v12.8a.8.8 0 0 0 1.2.7l10.6-6.4a.8.8 0 0 0 0-1.4L4.2.9A.8.8 0 0 0 3 1.6Z" /></svg></span>
+        </span>
+      </button>
+    </li>
+  ))}
+</ul>
+
+<dialog class="demo" aria-labelledby="demo-title" aria-describedby="demo-caption">
+  <canvas width="800" height="450" aria-hidden="true"></canvas>
+  <div class="demo-foot">
+    <div>
+      <h3 id="demo-title"></h3>
+      <p id="demo-caption"></p>
+    </div>
+    <div class="demo-actions">
+      <button type="button" data-replay>Play again</button>
+      <button type="button" class="is-main" data-close>Close</button>
+    </div>
+  </div>
+</dialog>
+
+<script>
+  import { motionAllowed } from '../lib/motion'
+  import { paint, SCENES } from '../skills/animations'
+  import type { Animation } from '../skills/list'
+
+  /** Plays a scene on a canvas; calling the result stops it. */
+  function play(canvas: HTMLCanvasElement, name: Animation, loop = false) {
+    const { seconds } = SCENES[name]
+    let began = 0
+    let queued = requestAnimationFrame(function frame(now) {
+      began ||= now
+      const t = (now - began) / 1000
+      // A preview rests on its last picture for a moment before it starts again.
+      paint(canvas, name, Math.min(loop ? t % (seconds + 0.9) : t, seconds))
+      if (loop || t < seconds) queued = requestAnimationFrame(frame)
+    })
+    return () => cancelAnimationFrame(queued)
+  }
+
+  const dialog = document.querySelector<HTMLDialogElement>('.demo')!
+  const stage = dialog.querySelector('canvas')!
+  const replay = dialog.querySelector<HTMLButtonElement>('[data-replay]')!
+  let current: Animation = 'clock'
+  let stop = () => {}
+
+  function start() {
+    stop()
+    stop = play(stage, current)
+    replay.textContent = 'Play again'
+  }
+
+  for (const card of document.querySelectorAll<HTMLButtonElement>('.skill')) {
+    const name = card.dataset.skill as Animation
+    const canvas = card.querySelector('canvas')!
+    const rest = () => paint(canvas, name, SCENES[name].seconds)
+    let settle = () => {}
+
+    new ResizeObserver(rest).observe(canvas)
+    void document.fonts.ready.then(rest)
+    card.addEventListener('pointerenter', (event) => {
+      if (event.pointerType === 'touch' || !motionAllowed()) return
+      settle()
+      settle = play(canvas, name, true)
+    })
+    card.addEventListener('pointerleave', () => {
+      settle()
+      rest()
+    })
+
+    card.addEventListener('click', () => {
+      settle()
+      rest()
+      current = name
+      dialog.querySelector('#demo-title')!.replaceChildren(...[...card.querySelector('[data-skill-name]')!.childNodes].map((node) => node.cloneNode(true)))
+      dialog.querySelector('#demo-caption')!.textContent = card.dataset.caption!
+      const box = card.getBoundingClientRect()
+      dialog.style.setProperty('--from-x', `${box.left + box.width / 2 - innerWidth / 2}px`)
+      dialog.style.setProperty('--from-y', `${box.top + box.height / 2 - innerHeight / 2}px`)
+      dialog.showModal()
+      if (motionAllowed()) start()
+      else {
+        // Motion is off: show the finished picture, and play only if asked.
+        paint(stage, name, SCENES[name].seconds)
+        replay.textContent = 'Play'
+      }
+    })
+  }
+
+  replay.addEventListener('click', start)
+  dialog.querySelector('[data-close]')!.addEventListener('click', () => dialog.close())
+  dialog.addEventListener('click', (event) => event.target === dialog && dialog.close())
+  dialog.addEventListener('close', () => stop())
+</script>

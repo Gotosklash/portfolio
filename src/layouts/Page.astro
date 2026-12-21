@@ -1,0 +1,81 @@
+---
+import '../styles/global.css'
+
+import displayFont from '@fontsource-variable/anybody/files/anybody-latin-standard-normal.woff2?url'
+import bodyFont from '@fontsource-variable/instrument-sans/files/instrument-sans-latin-wght-normal.woff2?url'
+
+import SiteNav from '../components/SiteNav'
+import { getProfile, hasPlaceholders, plain } from '../lib/content'
+import { navLinks, to } from '../lib/paths'
+
+interface Props { title?: string; description?: string; current?: string }
+const { title, current } = Astro.props
+const profile = await getProfile()
+const name = plain(profile.name)
+const fullTitle = title ? `${title} | ${name}` : `${name} | ${plain(profile.headline)}`
+const description = Astro.props.description ?? plain(profile.description)
+const hidden = await hasPlaceholders()
+const canonical = Astro.site && new URL(Astro.url.pathname, Astro.site)
+const picture = Astro.site && new URL(to('preview.jpg'), Astro.site)
+const links = navLinks()
+---
+<!doctype html>
+<html lang="en" class="dark">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>{fullTitle}</title>
+    <meta name="description" content={description} />
+    <meta name="theme-color" content="#070c2b" />
+    {hidden && <meta name="robots" content="noindex" />}
+    {canonical && <link rel="canonical" href={canonical} />}
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content={fullTitle} />
+    <meta property="og:description" content={description} />
+    {canonical && <meta property="og:url" content={canonical} />}
+    {picture && <meta property="og:image" content={picture} />}
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="icon" href={to('favicon.svg')} type="image/svg+xml" />
+    <link rel="preload" href={displayFont} as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href={bodyFont} as="font" type="font/woff2" crossorigin />
+    <script is:inline>
+      // Before the first paint: a remembered pause of the motion.
+      (() => {
+        const root = document.documentElement
+        root.dataset.js = ''
+        try {
+          if (localStorage.getItem('motion') === 'off') root.dataset.motion = 'off'
+        } catch {}
+      })()
+    </script>
+  </head>
+  <body>
+    <a class="skip" href="#main">Skip to content</a>
+    <slot name="scene" />
+    <header class="site-header">
+      <SiteNav client:load links={links} current={current} />
+    </header>
+    <main id="main" tabindex="-1">
+      <slot />
+    </main>
+    <footer class="site-footer">
+      <p class="footer-name">{name}</p>
+      <ul>{links.map((link) => <li><a href={link.href}>{link.label}</a></li>)}</ul>
+      <button type="button" class="motion-toggle" data-motion-toggle hidden>Pause motion</button>
+      <p class="credit"><a href={to('licenses.txt')}>Licenses</a></p>
+    </footer>
+    <script>
+      import { motionAllowed, onMotion, setMotion, systemReduces } from '../lib/motion'
+
+      const button = document.querySelector<HTMLButtonElement>('[data-motion-toggle]')!
+      const update = () => {
+        // A system setting for less motion already stops everything, so there is nothing to offer.
+        button.hidden = systemReduces()
+        button.textContent = motionAllowed() ? 'Pause motion' : 'Play motion'
+      }
+      button.addEventListener('click', () => setMotion(!motionAllowed()))
+      onMotion(update)
+      update()
+    </script>
+  </body>
+</html>

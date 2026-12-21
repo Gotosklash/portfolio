@@ -1,0 +1,8 @@
+---
+/** Shows text from content/, and marks it clearly while it is still a placeholder. */
+import { isPlaceholder, plain } from '../lib/content'
+
+interface Props { value: string }
+const { value } = Astro.props
+---
+{isPlaceholder(value) ? <span class="todo"><span class="sr-only">Placeholder: </span>{plain(value)}</span> : value}

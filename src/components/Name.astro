@@ -1,0 +1,79 @@
+---
+/** The name, one letter at a time, so each can answer the pointer. Read aloud as plain text. */
+import { isPlaceholder, plain } from '../lib/content'
+
+interface Props { value: string }
+const { value } = Astro.props
+const words = plain(value).split(/\s+/)
+---
+<span class:list={[isPlaceholder(value) && 'todo']}><span class="sr-only">{isPlaceholder(value) && 'Placeholder: '}{plain(value)}</span><span aria-hidden="true" data-name>{words.map((word, i) => <Fragment>{i > 0 && ' '}<span class="word">{[...word].map((letter) => <span class="letter">{letter}</span>)}</span></Fragment>)}</span></span>
+
+<script>
+  import { motionAllowed, onMotion } from '../lib/motion'
+
+  const name = document.querySelector<HTMLElement>('[data-name]')
+  if (name && matchMedia('(hover: hover)').matches) {
+    const letters = [...name.querySelectorAll<HTMLElement>('.letter')].map((element) => ({ element, x: 0, y: 0, near: 0 }))
+    const pointer = { x: -9999, y: -9999 }
+    let size = 1
+    let queued = 0
+    let measured = false
+
+    /** Fixes each letter's place at rest, so squeezing one never pushes the others about. */
+    function measure() {
+      for (const { element } of letters) element.removeAttribute('style')
+      size = parseFloat(getComputedStyle(name!).fontSize)
+      const boxes = letters.map(({ element }) => element.getBoundingClientRect())
+      letters.forEach((letter, i) => {
+        letter.x = boxes[i].left + boxes[i].width / 2 + scrollX
+        letter.y = boxes[i].top + boxes[i].height / 2 + scrollY
+        letter.near = 0
+        letter.element.style.width = `${boxes[i].width / size}em`
+      })
+      measured = true
+    }
+
+    function frame() {
+      queued = 0
+      let busy = false
+      for (const letter of letters) {
+        const distance = Math.hypot(pointer.x - letter.x, (pointer.y - letter.y) * 0.9) / (size * 1.5)
+        const wanted = motionAllowed() ? Math.exp(-distance * distance * 2.4) : 0
+        letter.near += (wanted - letter.near) * 0.16
+        if (Math.abs(wanted - letter.near) < 0.002) letter.near = wanted
+        else busy = true
+        const { near } = letter
+        const { style } = letter.element
+        style.fontStretch = `${150 - near * 46}%`
+        style.fontWeight = `${900 - near * 260}`
+        style.transform = `translateY(${-near * 0.05}em) scaleY(${1 + near * 0.16})`
+        style.color = near > 0.01 ? `color-mix(in oklab, var(--ember-soft) ${near * 100}%, var(--ink))` : ''
+      }
+      if (busy) queued = requestAnimationFrame(frame)
+    }
+    const request = () => (queued ||= requestAnimationFrame(frame))
+
+    // Only once the opening animation has finished: before that the letters aren't at rest.
+    const ready = async () => {
+      await document.fonts.ready
+      await Promise.allSettled((name.closest('h1')?.getAnimations() ?? []).map((animation) => animation.finished))
+      addEventListener('pointermove', (event) => {
+        if (event.pointerType === 'touch' || scrollY > innerHeight || !motionAllowed()) return
+        if (!measured) measure()
+        pointer.x = event.clientX + scrollX
+        pointer.y = event.clientY + scrollY
+        request()
+      }, { passive: true })
+      document.documentElement.addEventListener('pointerleave', () => {
+        pointer.x = pointer.y = -9999
+        if (measured) request()
+      })
+      addEventListener('resize', () => {
+        measured = false
+        for (const { element } of letters) element.removeAttribute('style')
+      })
+      onMotion(() => measured && request())
+    }
+    void ready()
+  }
+</script>

@@ -1,0 +1,33 @@
+# Shown in this order. List only things you can talk about in an interview.
+#
+# `detail` is an optional short line under the name.
+# `animation` is what plays when someone presses the skill:
+#   clock, code, layout, chart, network, circuit, repair, puzzle, chat
+
+- name: "Programming"
+  detail: "Python, C, Java and MATLAB"
+  animation: code
+- name: "Web development"
+  detail: "TypeScript, React, Next.js and SQLite"
+  animation: layout
+- name: "Embedded systems"
+  detail: "Arduino boards and sensors"
+  animation: circuit
+- name: "Data analysis"
+  detail: "Sensor data in MATLAB"
+  animation: chart
+- name: "Machine learning"
+  detail: "Core concepts"
+  animation: network
+- name: "Troubleshooting"
+  detail: "Over 100 devices repaired"
+  animation: repair
+- name: "Systems design"
+  detail: "Data models and object-oriented code"
+  animation: puzzle
+- name: "Communication"
+  detail: "Technical problems in plain words"
+  animation: chat
+- name: "Time management"
+  detail: "Google certificate, 2020"
+  animation: clock

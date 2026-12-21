@@ -1,0 +1,28 @@
+# Who you are and how to reach you.
+#
+# Anything that starts with "TODO:" is a placeholder. The site shows it with a dashed
+# outline, and search engines are told to stay away until none are left.
+# Run `npm run check:content` to list every one.
+
+name: "Hamdi Ibrahim"
+headline: "Computer Engineering student building software and hardware that people can actually use."
+
+# A few short paragraphs. The first one is shown large.
+bio:
+  - "I study Computer Engineering at York University. I like working out what people need from technology, then building it or fixing it."
+  - "Before and during my degree I spent more than four years at GOAT Tech, repairing over 100 devices and helping over 100 customers choose the right one. I am now looking for an internship or entry-level role in software, data, embedded systems or IT."
+
+# Optional, leave empty to hide: "Toronto, Canada", "Open to internships from May 2027".
+location: "Toronto, Canada"
+availability: "Open to internships and entry-level roles"
+
+contact:
+  email: "gotosklash@gmail.com"
+  # Leave any of these empty and the link doesn't appear anywhere on the site.
+  github: ""
+  linkedin: ""
+  # Put the file in public/ and write its name here, for example "resume.pdf".
+  resume: "Hamdi_Ibrahim_Resume.pdf"
+
+# Used for search results and link previews.
+description: "Hamdi Ibrahim is a Computer Engineering student at York University in Toronto, looking for internships and entry-level tech roles."
