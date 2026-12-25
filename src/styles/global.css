@@ -47,7 +47,7 @@ p { text-wrap: pretty; }
 a { text-underline-offset: 0.22em; text-decoration-thickness: 1px; }
 ::selection { background: var(--ember); color: #1d0900; }
 :focus-visible { outline: 3px solid var(--ice); outline-offset: 4px; border-radius: 6px; }
-main:focus { outline: none; }
+main:focus, section:focus { outline: none; }
 .icon { width: 1.15em; height: 1.15em; flex: none; }
 
 .skip {

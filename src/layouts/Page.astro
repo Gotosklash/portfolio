@@ -66,6 +66,9 @@ const links = navLinks()
     </footer>
     <script>
       import { motionAllowed, onMotion, setMotion, systemReduces } from '../lib/motion'
+      import { keepAddressPlain } from '../lib/plain-address'
+
+      keepAddressPlain()
 
       const button = document.querySelector<HTMLButtonElement>('[data-motion-toggle]')!
       const update = () => {
