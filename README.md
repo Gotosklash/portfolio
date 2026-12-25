@@ -58,7 +58,7 @@ file in `public/` and write its name in `profile.yaml`.
   `/projects/` instead.
 - **Note:** a few words in `note`, such as `name pending`, sit small beside the title.
 - **Stamp:** text in `stamp`, such as `Revamp coming soon`, goes across the picture.
-- **Progress:** change `status` to `planned`, `in-progress` or `built`. A planned project says
+- **Progress:** change `status` to `planned`, `in-progress`, `on-hold` or `built`. A planned project says
   so on its module and at the top of its page.
 - **Pictures:** put them in `content/projects/images/`, then list each with its `src` and an
   `alt` that describes it. The first is the main one. Without pictures, the module draws the

@@ -36,12 +36,13 @@ export const hostname = (address: string) => new URL(address).hostname.replace(/
 export const STATUS = {
   planned: 'Planned, coming soon',
   'in-progress': 'In progress',
+  'on-hold': 'On hold',
   built: 'Built',
 } as const
 
 /** "1 in progress and 2 coming soon", counted from the projects themselves. */
 export function tally(projects: Project[]) {
-  const parts = (['built', 'in-progress', 'planned'] as const).flatMap((status) => {
+  const parts = (['built', 'in-progress', 'on-hold', 'planned'] as const).flatMap((status) => {
     const count = projects.filter((project) => project.data.status === status).length
     return count ? [`${count} ${status === 'planned' ? 'coming soon' : STATUS[status].toLowerCase()}`] : []
   })

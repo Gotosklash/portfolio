@@ -2,7 +2,7 @@
 title: Super Mario Bros (Hamdy Edition)
 summary: A small Mario fan game from high school, and my first introduction to Python and Pygame. Dodge the meteors for as long as you can.
 status: built
-order: 7
+order: 8
 more: true
 stamp: Revamp coming soon  # stamped across the picture
 role: "Solo project"

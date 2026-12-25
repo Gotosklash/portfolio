@@ -44,7 +44,7 @@ export const collections = {
         /** A few words shown small beside the title, such as "name pending". */
         note: z.string().default(''),
         summary: z.string(),
-        status: z.enum(['planned', 'in-progress', 'built']),
+        status: z.enum(['planned', 'in-progress', 'on-hold', 'built']),
         order: z.number(),
         featured: z.boolean().default(false),
         more: z.boolean().default(false),
