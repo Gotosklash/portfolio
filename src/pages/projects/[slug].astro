@@ -4,22 +4,25 @@ import { Image } from 'astro:assets'
 import GlassLink from '../../components/GlassLink'
 import Icon from '../../components/Icon.astro'
 import PointArt from '../../components/PointArt.astro'
+import ProjectVideo from '../../components/ProjectVideo.astro'
 import Text from '../../components/Text.astro'
 import Page from '../../layouts/Page.astro'
-import { getProjects, longestWord, STATUS, type Project } from '../../lib/content'
+import { getHighlights, getMore, longestWord, STATUS, type Project } from '../../lib/content'
 import { to } from '../../lib/paths'
 
 export async function getStaticPaths() {
-  const projects = await getProjects()
-  return projects.map((project, i) => ({
-    params: { slug: project.id },
-    props: { project, next: projects.length > 1 ? projects[(i + 1) % projects.length] : null },
-  }))
+  // "Next project" stays within the group: the highlights, or the ones behind "View more".
+  return [await getHighlights(), await getMore()].flatMap((group) =>
+    group.map((project, i) => ({
+      params: { slug: project.id },
+      props: { project, next: group.length > 1 ? group[(i + 1) % group.length] : null },
+    })),
+  )
 }
 
 interface Props { project: Project; next: Project | null }
 const { project, next } = Astro.props
-const { title, summary, status, role, dates, categories, technologies, images, art, demo, repository } = project.data
+const { title, summary, status, role, dates, categories, technologies, images, art, video, stamp, more, demo, repository } = project.data
 const planned = status === 'planned'
 
 /** Each "## Heading" in the project's file is a section here. */
@@ -31,12 +34,12 @@ const [first, ...others] = images
   <div class="scene is-still" slot="scene" aria-hidden="true" style={`--poster: url(${to('scene.jpg')})`}></div>
   <article class="case">
     <header class="case-head">
-      <p><a class="back" href={to('#projects')}><Icon name="back" />All projects</a></p>
+      <p><a class="back" href={to(more ? 'projects/' : '#projects')}><Icon name="back" />{more ? 'More projects' : 'All projects'}</a></p>
       <h1 style={`--letters: ${longestWord(title)}`}>{title}</h1>
       <p class="case-summary">{summary}</p>
       {categories.length > 0 && <ul class="tags" aria-label="Categories">{categories.map((category) => <li>{category}</li>)}</ul>}
       <dl class="facts">
-        <div><dt>Status</dt><dd class="status" data-status={status}><Icon name={status} />{STATUS[status]}</dd></div>
+        <div><dt>Status</dt><dd class="status" data-status={status}><Icon name={status} />{STATUS[status]}{stamp && `, ${stamp.toLowerCase()}`}</dd></div>
         {role && <div><dt>My role</dt><dd><Text value={role} /></dd></div>}
         {dates && <div><dt>When</dt><dd>{dates}</dd></div>}
         <div><dt>{planned ? 'Planned technologies' : 'Built with'}</dt><dd>{technologies.join(', ')}</dd></div>
@@ -44,15 +47,18 @@ const [first, ...others] = images
       {(demo || repository) && (
         <div class="case-links">
           {demo && <GlassLink client:load href={demo} primary newTab>Open the live demo</GlassLink>}
-          {repository && <GlassLink client:load href={repository} newTab>View the repository</GlassLink>}
+          {repository && <GlassLink client:load href={repository} newTab>View on GitHub</GlassLink>}
         </div>
       )}
     </header>
 
     <div class="case-art" data-art-host style={`view-transition-name: art-${project.id}`}>
-      {first
+      {video && first
+        ? <ProjectVideo file={video.file} poster={first.src} label={video.alt} />
+        : first
         ? <Image src={first.src} alt={first.alt} widths={[640, 1000, 1600]} sizes="(max-width: 1240px) 94vw, 1180px" loading="eager" fetchpriority="high" />
         : <PointArt shape={art} />}
+      {stamp && <span class="stamp" aria-hidden="true">{stamp}</span>}
     </div>
 
     <div class="case-body">

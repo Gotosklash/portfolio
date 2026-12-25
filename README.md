@@ -54,11 +54,16 @@ file in `public/` and write its name in `profile.yaml`.
 
 - **Order:** change `order`. Lower numbers come first.
 - **Full-width module:** set `featured: true`.
+- **Behind "View more":** set `more: true` to keep a project off the home page and list it at
+  `/projects/` instead.
+- **Stamp:** text in `stamp`, such as `Revamp coming soon`, goes across the picture.
 - **Progress:** change `status` to `planned`, `in-progress` or `built`. A planned project says
   so on its module and at the top of its page.
 - **Pictures:** put them in `content/projects/images/`, then list each with its `src` and an
   `alt` that describes it. The first is the main one. Without pictures, the module draws the
   shape named in `art`.
+- **Video:** put a short, silent clip in `public/media/` and name it under `video`, with an `alt`.
+  The first picture shows until it plays.
 - **Links:** `demo` and `repository` show a button when they hold a full address.
 - **Tags:** list any you like under `categories`. They label the card and don't link anywhere.
 

@@ -6,20 +6,23 @@ import { to } from '../lib/paths'
 import GlassPanel from './GlassPanel'
 import Icon from './Icon.astro'
 import PointArt from './PointArt.astro'
+import ProjectVideo from './ProjectVideo.astro'
 
 interface Props { project: Project }
 const { project } = Astro.props
-const { title, summary, status, featured, categories, technologies, images, art, demo, repository } = project.data
+const { title, summary, status, featured, categories, technologies, images, art, video, stamp, demo, repository } = project.data
 const [first, second] = images
 ---
 <article class:list={['module', featured && 'is-featured']} data-module data-art-host>
   {/* The title is the link that counts; this one only makes the picture clickable too. */}
   <a class="module-art" href={to(`projects/${project.id}/`)} tabindex="-1" aria-hidden="true" style={`view-transition-name: art-${project.id}`}>
-    {second && <Image class="shot is-back" src={second.src} alt="" widths={[480, 800, 1200]} sizes="(max-width: 860px) 90vw, 620px" />}
+    {second && featured && <Image class="shot is-back" src={second.src} alt="" widths={[480, 800, 1200]} sizes="(max-width: 860px) 90vw, 620px" />}
     {first ? <Image class="shot" src={first.src} alt="" widths={[480, 800, 1200, 1600]} sizes="(max-width: 860px) 100vw, 860px" /> : <PointArt shape={art} rise={0.21} />}
+    {video && first && <ProjectVideo class="shot" file={video.file} poster={first.src} />}
+    {stamp && <span class="stamp">{stamp}</span>}
   </a>
   <GlassPanel client:visible className="module-panel" tint={first ? 0.77 : 0.5} blur={first ? 11 : 4}>
-    <p class="status" data-status={status}><Icon name={status} />{STATUS[status]}</p>
+    <p class="status" data-status={status}><Icon name={status} />{STATUS[status]}{stamp && `, ${stamp.toLowerCase()}`}</p>
     <h3><a href={to(`projects/${project.id}/`)}>{title}</a></h3>
     <p class="module-summary">{summary}</p>
     <p class="tech"><span class="tech-label">{status === 'planned' ? 'Planned technologies' : 'Built with'}</span> {technologies.join(', ')}</p>
@@ -27,7 +30,17 @@ const [first, second] = images
     <p class="module-links">
       <span class="module-open" aria-hidden="true">{status === 'planned' ? 'Read the plan' : 'Read the case study'}<Icon name="arrow" /></span>
       {demo && <a href={demo} target="_blank" rel="noopener">Live demo<Icon name="out" /></a>}
-      {repository && <a href={repository} target="_blank" rel="noopener">Repository<Icon name="out" /></a>}
+      {repository && <a class="code-link" href={repository} target="_blank" rel="noopener">GitHub<span class="sr-only">: {title}</span><Icon name="out" /></a>}
     </p>
   </GlassPanel>
 </article>
+
+<script>
+  // A light that follows the pointer across each module.
+  for (const item of document.querySelectorAll<HTMLElement>('[data-module]'))
+    item.addEventListener('pointermove', (event) => {
+      const box = item.getBoundingClientRect()
+      item.style.setProperty('--x', `${event.clientX - box.left}px`)
+      item.style.setProperty('--y', `${event.clientY - box.top}px`)
+    }, { passive: true })
+</script>

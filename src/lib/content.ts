@@ -18,6 +18,10 @@ export const longestWord = (text: string, least = 5) => Math.max(least, ...text.
 
 export const getProjects = async () => (await getCollection('projects')).sort((a, b) => a.data.order - b.data.order)
 
+/** The home page shows the highlights. Projects marked `more` have a page of their own. */
+export const getHighlights = async () => (await getProjects()).filter((project) => !project.data.more)
+export const getMore = async () => (await getProjects()).filter((project) => project.data.more)
+
 const LISTS = ['skills', 'education', 'certifications', 'achievements'] as const
 
 /** The lists in content/, in the order they are written. */

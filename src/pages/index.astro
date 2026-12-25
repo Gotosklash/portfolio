@@ -1,4 +1,6 @@
 ---
+import { Image } from 'astro:assets'
+
 import CopyEmail from '../components/CopyEmail'
 import GlassLink from '../components/GlassLink'
 import Icon from '../components/Icon.astro'
@@ -7,11 +9,13 @@ import ProjectModule from '../components/ProjectModule.astro'
 import SkillDeck from '../components/SkillDeck.astro'
 import Text from '../components/Text.astro'
 import Page from '../layouts/Page.astro'
-import { getList, getProfile, getProjects, isPlaceholder, longestWord, plain, tally } from '../lib/content'
+import { getHighlights, getList, getMore, getProfile, isPlaceholder, longestWord, plain, tally } from '../lib/content'
 import { to } from '../lib/paths'
 
 const profile = await getProfile()
-const projects = await getProjects()
+const projects = await getHighlights()
+const extra = await getMore()
+const names = new Intl.ListFormat('en', { type: 'conjunction' }).format(extra.map((project) => project.data.title))
 const [skills, education, certifications, achievements] = await Promise.all([getList('skills'), getList('education'), getList('certifications'), getList('achievements')])
 
 const { contact } = profile
@@ -48,6 +52,18 @@ const links = [
     <div class="modules" data-modules>
       {projects.map((project) => <ProjectModule project={project} />)}
     </div>
+    {extra.length > 0 && (
+      <a class="more" href={to('projects/')}>
+        <span class="more-text">
+          <strong>View more</strong>
+          <span>{names}</span>
+        </span>
+        <span class="more-peek" aria-hidden="true">
+          {extra.map(({ data }) => data.images[0] && <Image src={data.images[0].src} alt="" widths={[320, 640]} sizes="260px" />)}
+        </span>
+        <span class="more-go"><Icon name="arrow" /></span>
+      </a>
+    )}
   </section>
 
   <section class="section about" id="about" data-shape="network" aria-labelledby="about-title">
@@ -139,12 +155,4 @@ const links = [
   }
   if ('requestIdleCallback' in window) requestIdleCallback(wake, { timeout: 800 })
   else setTimeout(wake, 200)
-
-  // ── A light that follows the pointer across each module ──
-  for (const item of document.querySelectorAll<HTMLElement>('[data-module]'))
-    item.addEventListener('pointermove', (event) => {
-      const box = item.getBoundingClientRect()
-      item.style.setProperty('--x', `${event.clientX - box.left}px`)
-      item.style.setProperty('--y', `${event.clientY - box.top}px`)
-    }, { passive: true })
 </script>

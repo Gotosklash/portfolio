@@ -1,0 +1,45 @@
+---
+/** A silent clip that repeats while it is on screen. It waits for "Pause motion" and for the system's setting. */
+import type { ImageMetadata } from 'astro'
+import { getImage } from 'astro:assets'
+
+import { to } from '../lib/paths'
+
+interface Props { file: string; poster: ImageMetadata; label?: string; class?: string }
+const { file, poster, label, class: className } = Astro.props
+const still = await getImage({ src: poster, width: 1280 })
+---
+<video
+  class={className}
+  src={to(file)}
+  poster={still.src}
+  width={poster.width}
+  height={poster.height}
+  aria-label={label}
+  controls={Boolean(label)}
+  muted
+  loop
+  playsinline
+  preload="none"
+  data-clip></video>
+
+<script>
+  import { motionAllowed, onMotion } from '../lib/motion'
+
+  const clips = document.querySelectorAll<HTMLVideoElement>('[data-clip]')
+  const visible = new Set<HTMLVideoElement>()
+  const update = (clip: HTMLVideoElement) => {
+    // A browser that refuses to start it by itself leaves the picture, which is fine.
+    if (visible.has(clip) && motionAllowed()) clip.play().catch(() => {})
+    else clip.pause()
+  }
+  const seen = new IntersectionObserver((entries) => {
+    for (const { target, isIntersecting } of entries) {
+      const clip = target as HTMLVideoElement
+      visible[isIntersecting ? 'add' : 'delete'](clip)
+      update(clip)
+    }
+  }, { threshold: 0.25 })
+  clips.forEach((clip) => seen.observe(clip))
+  onMotion(() => clips.forEach(update))
+</script>
