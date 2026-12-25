@@ -2,7 +2,7 @@
 title: Plant watering system
 summary: A sensor checks how dry the soil is, and a small pump waters the plant when it needs it. I built it in MATLAB first, then again in Java.
 status: built
-order: 5
+order: 6
 more: true
 role: "Solo project"
 dates: "December 2023 and April 2024"

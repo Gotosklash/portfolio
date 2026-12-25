@@ -7,12 +7,12 @@ import { to } from '../../lib/paths'
 
 const projects = await getMore()
 ---
-<Page title="More projects" description="Other projects I have built." current="projects">
+<Page title="More projects" description="Other projects I have built or am building." current="projects">
   <div class="scene is-still" slot="scene" aria-hidden="true" style={`--poster: url(${to('scene.jpg')})`}></div>
   <section class="list" aria-labelledby="more-title">
     <p><a class="back" href={to('#projects')}><Icon name="back" />Main projects</a></p>
     <h1 id="more-title" style="--letters: 8">More projects</h1>
-    <p>Other things I've built. The code for each one is on GitHub.</p>
+    <p>Other things I've built, and one I'm building now. If there's a GitHub button, you can read the code.</p>
     <h2 class="sr-only">Projects</h2>
     <div class="modules" data-modules>
       {projects.map((project) => <ProjectModule project={project} />)}

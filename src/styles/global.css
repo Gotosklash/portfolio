@@ -245,14 +245,11 @@ html:not([data-scene='on']) .below { background: linear-gradient(transparent, rg
 
 .list { width: var(--page); margin-inline: auto; padding: 128px 0 110px; }
 .list h1 { margin-top: 28px; font-size: min(var(--page) / (var(--letters) * 1.12), 1rem + 6vw, 6.6rem); }
-.list .modules { grid-template-columns: repeat(3, minmax(0, 1fr)); margin-top: 48px; }
+.list .modules { grid-template-columns: repeat(2, minmax(0, 1fr)); margin-top: 48px; }
+.list .module:last-of-type:nth-of-type(odd) { grid-column: 1 / -1; }
 .list .module { min-height: 0; padding-top: 250px; }
 .list .module .shot { height: 300px; }
 .list .module-panel { flex: 1; }
-@media (max-width: 1150px) {
-  .list .modules { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .list .module:last-of-type:nth-of-type(odd) { grid-column: 1 / -1; }
-}
 @media (max-width: 860px) { .list .modules { grid-template-columns: minmax(0, 1fr); } }
 .list > p:not(:first-child) { max-width: 46ch; margin-top: 22px; color: var(--soft); font-size: 1.125rem; }
 

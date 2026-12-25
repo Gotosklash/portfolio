@@ -64,7 +64,7 @@ file in `public/` and write its name in `profile.yaml`.
   shape named in `art`.
 - **Video:** put a short, silent clip in `public/media/` and name it under `video`, with an `alt`.
   The first picture shows until it plays.
-- **Links:** `demo` and `repository` show a button when they hold a full address.
+- **Links:** `demo`, `website` and `repository` show a button when they hold a full address.
 - **Tags:** list any you like under `categories`. They label the card and don't link anywhere.
 
 ### Change the skills

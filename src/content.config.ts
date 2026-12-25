@@ -56,6 +56,8 @@ export const collections = {
         /** A short, silent clip in public/. The first picture stands in until it plays. */
         video: z.object({ file: z.string(), alt: z.string() }).optional(),
         demo: link,
+        /** A related website. Its button shows the address, such as rijalventures.com. */
+        website: link,
         repository: link,
       }),
   }),

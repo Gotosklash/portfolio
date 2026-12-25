@@ -30,6 +30,9 @@ export async function getList<Name extends (typeof LISTS)[number]>(name: Name) {
   return (entry?.data.items ?? []) as CollectionEntry<Name>['data']['items']
 }
 
+/** "https://www.example.com/" as "example.com". */
+export const hostname = (address: string) => new URL(address).hostname.replace(/^www\./, '')
+
 export const STATUS = {
   planned: 'Planned, coming soon',
   'in-progress': 'In progress',
