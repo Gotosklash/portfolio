@@ -41,6 +41,8 @@ export const collections = {
     schema: ({ image }) =>
       z.object({
         title: z.string(),
+        /** A few words shown small beside the title, such as "name pending". */
+        note: z.string().default(''),
         summary: z.string(),
         status: z.enum(['planned', 'in-progress', 'built']),
         order: z.number(),

@@ -56,6 +56,7 @@ file in `public/` and write its name in `profile.yaml`.
 - **Full-width module:** set `featured: true`.
 - **Behind "View more":** set `more: true` to keep a project off the home page and list it at
   `/projects/` instead.
+- **Note:** a few words in `note`, such as `name pending`, sit small beside the title.
 - **Stamp:** text in `stamp`, such as `Revamp coming soon`, goes across the picture.
 - **Progress:** change `status` to `planned`, `in-progress` or `built`. A planned project says
   so on its module and at the top of its page.

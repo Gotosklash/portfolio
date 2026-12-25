@@ -10,7 +10,7 @@ import ProjectVideo from './ProjectVideo.astro'
 
 interface Props { project: Project }
 const { project } = Astro.props
-const { title, summary, status, featured, categories, technologies, images, art, video, stamp, demo, website, repository } = project.data
+const { title, note, summary, status, featured, categories, technologies, images, art, video, stamp, demo, website, repository } = project.data
 const [first, second] = images
 ---
 <article class:list={['module', featured && 'is-featured']} data-module data-art-host>
@@ -23,7 +23,7 @@ const [first, second] = images
   </a>
   <GlassPanel client:visible className="module-panel" tint={first ? 0.77 : 0.5} blur={first ? 11 : 4}>
     <p class="status" data-status={status}><Icon name={status} />{STATUS[status]}{stamp && `, ${stamp.toLowerCase()}`}</p>
-    <h3><a href={to(`projects/${project.id}/`)}>{title}</a></h3>
+    <h3><a href={to(`projects/${project.id}/`)}>{title}</a>{note && <small class="title-note"> ({note})</small>}</h3>
     <p class="module-summary">{summary}</p>
     {technologies.length > 0 && <p class="tech"><span class="tech-label">{status === 'planned' ? 'Planned technologies' : 'Built with'}</span> {technologies.join(', ')}</p>}
     {categories.length > 0 && <ul class="tags" aria-label="Categories">{categories.map((category) => <li>{category}</li>)}</ul>}

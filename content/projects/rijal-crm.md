@@ -1,6 +1,8 @@
 ---
-title: Rijal Ventures CRM
-summary: One place for a business or nonprofit to run its contacts, follow-ups and daily work, instead of juggling spreadsheets and separate apps.
+title: RV Hub
+# Shown small beside the title. Remove it once the name is final.
+note: "name pending"
+summary: A CRM for businesses and nonprofits. Contacts, follow-ups and daily work in one place, instead of spreadsheets and separate apps.
 status: in-progress
 stamp: "Coming soon"
 order: 5
@@ -13,9 +15,17 @@ technologies: []
 
 categories: [Software, Web, CRM, Automation, AI]
 
-# No pictures yet, so the card draws this shape instead.
-art: network
-images: []
+# Early designs, not the finished app.
+images:
+  - src: ./images/rv-hub-home.jpg
+    alt: "Early design of the RV Hub home screen: people to follow up with, grant deadlines, a donations chart and volunteer shifts, filled with sample data"
+  - src: ./images/rv-hub-pipeline.jpg
+    alt: "Early design of the pipeline: cards in four columns, from New to Confirmed"
+  - src: ./images/rv-hub-contact.jpg
+    alt: "Early design of a contact page: details on the left, with a short summary and a history of calls and emails on the right"
+video:
+  file: media/rv-hub.mp4
+  alt: "Early design of RV Hub in use: a card is dragged to the next stage of the pipeline, then a reminder is set on the contact's page"
 
 demo: ""
 website: "https://rijalventures.com"
@@ -41,4 +51,4 @@ Customers, volunteers, donations and grants usually end up in different tools. T
 
 ## Where it is now
 
-It is in development. The modules and the order to build them in are mapped out, and the core CRM comes first. Screenshots will go here as the first version comes together.
+It is in development. The modules and the order to build them in are mapped out, and the core CRM comes first. The screens on this page are early designs with sample data, and they will change as the app gets built.

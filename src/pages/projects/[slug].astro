@@ -22,7 +22,7 @@ export async function getStaticPaths() {
 
 interface Props { project: Project; next: Project | null }
 const { project, next } = Astro.props
-const { title, summary, status, role, dates, categories, technologies, images, art, video, stamp, more, demo, website, repository } = project.data
+const { title, note, summary, status, role, dates, categories, technologies, images, art, video, stamp, more, demo, website, repository } = project.data
 const planned = status === 'planned'
 
 /** Each "## Heading" in the project's file is a section here. */
@@ -35,7 +35,7 @@ const [first, ...others] = images
   <article class="case">
     <header class="case-head">
       <p><a class="back" href={to(more ? 'projects/' : '#projects')}><Icon name="back" />{more ? 'More projects' : 'All projects'}</a></p>
-      <h1 style={`--letters: ${longestWord(title)}`}>{title}</h1>
+      <h1 style={`--letters: ${longestWord(title)}`}>{title}{note && <small class="title-note"> ({note})</small>}</h1>
       <p class="case-summary">{summary}</p>
       {categories.length > 0 && <ul class="tags" aria-label="Categories">{categories.map((category) => <li>{category}</li>)}</ul>}
       <dl class="facts">
@@ -59,7 +59,7 @@ const [first, ...others] = images
         : first
         ? <Image src={first.src} alt={first.alt} widths={[640, 1000, 1600]} sizes="(max-width: 1240px) 94vw, 1180px" loading="eager" fetchpriority="high" />
         : <PointArt shape={art} />}
-      {stamp && <span class="stamp" aria-hidden="true">{stamp}</span>}
+      {stamp && !video && <span class="stamp" aria-hidden="true">{stamp}</span>}
     </div>
 
     <div class="case-body">
